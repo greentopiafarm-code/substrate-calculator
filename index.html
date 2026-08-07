@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Substrate Calculator</title>
+  <style>
+    :root {
+      --bg-color: #f2f2f7;
+      --card-bg: #ffffff;
+      --text-color: #1c1c1e;
+      --accent-color: #007aff;
+      --danger-color: #ff3b30;
+      --success-color: #34c759;
+      --warning-color: #ff9500;
+      --border-color: #e5e5ea;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      max-width: 500px;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .section {
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .section-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      color: #8e8e93;
+      margin-bottom: 12px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+    }
+
+    .input-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .input-row:last-child {
+      border-bottom: none;
+    }
+
+    label {
+      font-size: 16px;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="number"] {
+      width: 80px;
+      padding: 8px;
+      font-size: 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      text-align: right;
+      background-color: #fafafa;
+    }
+
+    input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--accent-color);
+    }
+
+    .unit {
+      color: #8e8e93;
+      font-size: 14px;
+      width: 45px;
+    }
+
+    .result-box {
+      border-left: 4px solid var(--success-color);
+    }
+
+    .result-box.error {
+      border-left-color: var(--danger-color);
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+
+    .result-value {
+      font-weight: 600;
+    }
+
+    .primary-highlight {
+      color: var(--accent-color);
+      font-size: 20px;
+    }
+
+    .warning-text {
+      color: var(--warning-color);
+    }
+
+    .error-title {
+      color: var(--danger-color);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .error-desc {
+      font-size: 14px;
+      color: #666;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Substrate Calculator</h1>
+
+  <div class="section">
+    <div class="section-title">1. Available Raw Materials</div>
+    <div class="input-row">
+      <label for="sawdustAvailable">Available Sawdust</label>
+      <div class="input-group">
+        <input type="number" id="sawdustAvailable" value="275" step="any" oninput="calculate()">
+        <span class="unit">lbs</span>
+      </div>
+    </div>
+    <div class="input-row">
+      <label for="sawdustMoisture">Sawdust Water Content</label>
+      <div class="input-group">
+        <input type="number" id="sawdustMoisture" value="65" step="any" oninput="calculate()">
+        <span class="unit">%</span>
+      </div>
+    </div>
+    <div class="input-row">
+      <label for="branMoisture">Bran Water Content</label>
+      <div class="input-group">
+        <input type="number" id="branMoisture" value="10" step="any" oninput="calculate()">
+        <span class="unit">%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">2. Target Recipe Parameters</div>
+    <div class="input-row">
+      <label for="targetBranRatio">Bran Supplement Ratio</label>
+      <div class="input-group">
+        <input type="number" id="targetBranRatio" value="30" step="any" oninput="calculate()">
+        <span class="unit">% dry</span>
+      </div>
+    </div>
+    <div class="input-row">
+      <label for="targetBatchMoisture">Desired Batch Moisture</label>
+      <div class="input-group">
+        <input type="number" id="targetBatchMoisture" value="64" step="any" oninput="calculate()">
+        <span class="unit">%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">3. Batch Limit (Optional)</div>
+    <div class="input-row">
+      <label for="enableBatchCap">Limit Max Batch Size</label>
+      <input type="checkbox" id="enableBatchCap" onchange="toggleBatchCap()">
+    </div>
+    <div class="input-row" id="maxCapRow" style="display: none;">
+      <label for="maxBatchCapacity">Max Batch Capacity</label>
+      <div class="input-group">
+        <input type="number" id="maxBatchCapacity" value="375" step="any" oninput="calculate()">
+        <span class="unit">lbs</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section result-box" id="resultContainer">
+    <div id="outputContent"></div>
+  </div>
+</div>
+
+<script>
+  function toggleBatchCap() {
+    const enabled = document.getElementById('enableBatchCap').checked;
+    document.getElementById('maxCapRow').style.display = enabled ? 'flex' : 'none';
+    calculate();
+  }
+
+  function calculate() {
+    const wSawAvail = parseFloat(document.getElementById('sawdustAvailable').value);
+    const mSawPct = parseFloat(document.getElementById('sawdustMoisture').value);
+    const mBranPct = parseFloat(document.getElementById('branMoisture').value);
+    const rBranPct = parseFloat(document.getElementById('targetBranRatio').value);
+    const mTargetPct = parseFloat(document.getElementById('targetBatchMoisture').value);
+    
+    const enableBatchCap = document.getElementById('enableBatchCap').checked;
+    const maxBatch = parseFloat(document.getElementById('maxBatchCapacity').value);
+
+    const output = document.getElementById('outputContent');
+    const container = document.getElementById('resultContainer');
+
+    if (isNaN(wSawAvail) || isNaN(mSawPct) || isNaN(mBranPct) || isNaN(rBranPct) || isNaN(mTargetPct)) {
+      container.className = "section result-box error";
+      output.innerHTML = `<div class="error-title">Incomplete Input</div><div class="error-desc">Please enter numbers for all fields.</div>`;
+      return;
+    }
+
+    const mSaw = mSawPct / 100.0;
+    const mBran = mBranPct / 100.0;
+    const rBran = rBranPct / 100.0;
+    const mTarget = mTargetPct / 100.0;
+
+    // 1. Inherent Moisture Check
+    const dryBranPerDryWood = rBran / (1.0 - rBran);
+    const waterFromSawdust = mSaw / (1.0 - mSaw);
+    const waterFromBran = dryBranPerDryWood * (mBran / (1.0 - mBran));
+
+    const dryWeightPerUnitWood = 1.0 + dryBranPerDryWood;
+    const initialWaterPerUnitWood = waterFromSawdust + waterFromBran;
+    const inherentMoisture = initialWaterPerUnitWood / (dryWeightPerUnitWood + initialWaterPerUnitWood);
+
+    const epsilon = 1e-6;
+    if (inherentMoisture > (mTarget + epsilon)) {
+      container.className = "section result-box error";
+      output.innerHTML = `
+        <div class="error-title">⚠️ Recipe Impossible</div>
+        <div class="error-desc">
+          Your raw materials already have <strong>${(inherentMoisture * 100).toFixed(1)}%</strong> water content before adding liquid.<br><br>
+          This exceeds your target batch moisture of <strong>${mTargetPct.toFixed(1)}%</strong>. Dry out your sawdust first.
+        </div>`;
+      return;
+    }
+
+    // 2. Cap Calculation
+    const dryWoodAvailable = wSawAvail * (1.0 - mSaw);
+    let dryWoodToUse = dryWoodAvailable;
+
+    if (enableBatchCap && !isNaN(maxBatch) && maxBatch > 0) {
+      const batchWeightPerLbDryWood = dryWeightPerUnitWood / (1.0 - mTarget);
+      const maxAllowedDryWood = maxBatch / batchWeightPerLbDryWood;
+      dryWoodToUse = Math.min(dryWoodAvailable, maxAllowedDryWood);
+    }
+
+    // 3. Totals
+    const sawdustUsed = dryWoodToUse / (1.0 - mSaw);
+    const sawdustUnused = Math.max(0, wSawAvail - sawdustUsed);
+    const dryBranNeeded = dryWoodToUse * dryBranPerDryWood;
+    const wetBranNeeded = dryBranNeeded / (1.0 - mBran);
+    
+    const totalDryMass = dryWoodToUse + dryBranNeeded;
+    const totalBatchWeight = totalDryMass / (1.0 - mTarget);
+    
+    const waterToAddLbs = Math.max(0, totalBatchWeight - sawdustUsed - wetBranNeeded);
+    const waterToAddLiters = waterToAddLbs * 0.453592;
+
+    container.className = "section result-box";
+    
+    let unusedHtml = '';
+    if (sawdustUnused > 0.05) {
+      unusedHtml = `
+        <div class="result-item">
+          <span>Unused Sawdust (Leftover):</span>
+          <span class="result-value warning-text">${sawdustUnused.toFixed(2)} lbs</span>
+        </div>`;
+    }
+
+    output.innerHTML = `
+      <div style="color: var(--success-color); font-weight: 700; margin-bottom: 10px;">✓ Recipe Feasible</div>
+      <div class="result-item">
+        <span>Wet Sawdust to Use:</span>
+        <span class="result-value">${sawdustUsed.toFixed(2)} lbs</span>
+      </div>
+      ${unusedHtml}
+      <div class="result-item">
+        <span>Wet Wheat Bran Needed:</span>
+        <span class="result-value">${wetBranNeeded.toFixed(2)} lbs</span>
+      </div>
+      <div class="result-item" style="align-items: center; margin-top: 8px; margin-bottom: 8px;">
+        <span>Water to Add:</span>
+        <div style="text-align: right;">
+          <div class="result-value primary-highlight">${waterToAddLiters.toFixed(2)} L</div>
+          <div style="font-size: 12px; color: #8e8e93;">(${waterToAddLbs.toFixed(2)} lbs)</div>
+        </div>
+      </div>
+      <hr style="border: none; border-top: 1px solid var(--border-color); margin: 10px 0;">
+      <div class="result-item">
+        <span>Total Substrate Weight:</span>
+        <span class="result-value">${totalBatchWeight.toFixed(2)} lbs</span>
+      </div>
+    `;
+  }
+
+  // Initial Run
+  calculate();
+</script>
+</body>
+</html>
